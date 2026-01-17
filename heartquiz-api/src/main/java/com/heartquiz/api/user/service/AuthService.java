@@ -31,7 +31,7 @@ public class AuthService {
                 .nickname(req.getNickname())
                 .build();
 
-        userRepository.save(user).getId();
+        userRepository.save(user);
 
         String token = jwtProvider.createToken(user.getId());
         return new AuthDtos.TokenResponse(token, user.getNickname());
@@ -51,5 +51,14 @@ public class AuthService {
 
         String token = jwtProvider.createToken(user.getId());
         return new AuthDtos.TokenResponse(token, user.getNickname()); // 로그인 이후에 로그인한 사람의 정보(닉네임를 불러오기위해
+    }
+    // userA가 userB를 찾기
+    public AuthDtos.TokenResponse search(AuthDtos.SearchRequest req) {
+        User user = userRepository.findByNickname(req.getNickname())
+                .orElseThrow(() -> new IllegalArgumentException("이름이 일치하지 않습니다."));
+
+        String token = jwtProvider.createToken(user.getId());
+
+        return new AuthDtos.TokenResponse(token ,user.getNickname()); // 토큰은 굳이 필요없을듯?
     }
 }

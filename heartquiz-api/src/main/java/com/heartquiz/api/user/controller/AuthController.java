@@ -24,4 +24,9 @@ public class AuthController {
     public ApiResponse<AuthDtos.TokenResponse> login(@RequestBody @Valid AuthDtos.LoginRequest req) {
         return ApiResponse.ok(authService.login(req)); // TokenResponse를 그대로 반환
     }
+
+    @GetMapping("/search")
+    public ApiResponse<AuthDtos.TokenResponse> search(@RequestBody @Valid AuthDtos.SearchRequest req) {
+        return ApiResponse.ok(authService.search(req));
+    }
 }
