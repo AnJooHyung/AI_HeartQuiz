@@ -27,6 +27,12 @@ public class AuthDtos {
         private String password;
     }
 
+    @Getter@Setter
+    public static class SearchRequest {
+        @Email @NotBlank
+        private String nickname;
+    }
+
     @Getter @AllArgsConstructor
     public static class TokenResponse {
         private String accessToken;

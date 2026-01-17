@@ -51,7 +51,7 @@ public class SecurityConfig {
 
         config.setAllowedOrigins(List.of(
                 "http://localhost:5050",   // 웹 개발용
-                "http://127.0.0.1:5500"   // 웹 운영용
+                "http://127.0.0.1:60010/**"   // 웹 운영용
         ));
 
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
