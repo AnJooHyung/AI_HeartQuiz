@@ -26,10 +26,11 @@ public class AuthDtos {
         @NotBlank
         private String password;
     }
-
-    @Getter@Setter
-    public static class SearchRequest {
-        @Email @NotBlank
+    // 검색했을 때의 반응
+    @Getter@AllArgsConstructor
+    public static class SearchResponse {
+        private Long userId;
+        private String email;
         private String nickname;
     }
 

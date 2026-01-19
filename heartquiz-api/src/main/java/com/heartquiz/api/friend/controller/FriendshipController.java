@@ -46,7 +46,7 @@ public class FriendshipController {
     }
 
     // 받은 친구 요청 목록 조회
-    @GetMapping("/requests")
+    @GetMapping("/get/requests")
     public ApiResponse<List<FriendshipDtos.FriendRequestResponse>> requests(
             Authentication auth
     ) {

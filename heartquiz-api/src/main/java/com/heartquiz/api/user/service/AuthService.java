@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 
 @Service
 @RequiredArgsConstructor
@@ -53,12 +55,16 @@ public class AuthService {
         return new AuthDtos.TokenResponse(token, user.getNickname()); // 로그인 이후에 로그인한 사람의 정보(닉네임를 불러오기위해
     }
     // userA가 userB를 찾기
-    public AuthDtos.TokenResponse search(AuthDtos.SearchRequest req) {
-        User user = userRepository.findByNickname(req.getNickname())
-                .orElseThrow(() -> new IllegalArgumentException("이름이 일치하지 않습니다."));
-
-        String token = jwtProvider.createToken(user.getId());
-
-        return new AuthDtos.TokenResponse(token ,user.getNickname()); // 토큰은 굳이 필요없을듯?
+    public List<AuthDtos.SearchResponse> search(String keyword, long loginUserId) {
+        return userRepository.findByNickname(keyword)
+                .stream()
+                // 자기 자신은 검색 결과에서 제외
+                .filter(user -> !user.getId().equals(loginUserId))
+                .map(user -> new AuthDtos.SearchResponse(
+                        user.getId(),
+                        user.getEmail(),
+                        user.getNickname()
+                ))
+                .toList();
     }
 }

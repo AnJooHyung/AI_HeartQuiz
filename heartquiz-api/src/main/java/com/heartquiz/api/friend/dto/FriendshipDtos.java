@@ -22,12 +22,15 @@ public class FriendshipDtos {
         private Long friendshipId;
         private String status;
     }
-    // 친구 목록 조회 응답 (A입장)
+
+    // 친구 목록 조회 응답
     @Getter
     @AllArgsConstructor
     public static class FriendListResponse {
         private Long friendshipId;
         private Long friendUserId;
+        private String friendnickname;
+        private String friendemail;
         private String status;
     }
 
@@ -36,7 +39,8 @@ public class FriendshipDtos {
     @AllArgsConstructor
     public static class FriendRequestResponse {
         private Long friendshipId;
-        private Long fromUserId;
+        private Long senderUserId;
+        private String senderNickname;
         private String status;
     }
 }
