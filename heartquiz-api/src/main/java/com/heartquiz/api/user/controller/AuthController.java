@@ -6,7 +6,10 @@ import com.heartquiz.api.user.dto.AuthDtos;
 import com.heartquiz.api.user.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,7 +29,12 @@ public class AuthController {
     }
 
     @GetMapping("/search")
-    public ApiResponse<AuthDtos.TokenResponse> search(@RequestBody @Valid AuthDtos.SearchRequest req) {
-        return ApiResponse.ok(authService.search(req));
+    public ApiResponse<List<AuthDtos.SearchResponse>> search(
+            Authentication auth,
+            @RequestParam String nickname
+    ) {
+        Long userId = (Long) auth.getPrincipal();
+        return ApiResponse.ok(authService.search(nickname, userId));
     }
+
 }
