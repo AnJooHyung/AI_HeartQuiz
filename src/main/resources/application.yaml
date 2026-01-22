@@ -1,0 +1,31 @@
+# src/main/resources/application.yml
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/heartquiz?serverTimezone=Asia/Seoul&characterEncoding=utf8
+    username: root
+    password: wngud2002@
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+app:
+  jwt:
+    secret: "CHANGE_ME_TO_LONG_RANDOM_STRING_CHANGE_ME"
+    expirySeconds: 604800 # 7 days
+
+ai.server.url: http://localhost:8001
