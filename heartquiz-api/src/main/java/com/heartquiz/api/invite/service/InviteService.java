@@ -1,8 +1,10 @@
+// src/main/java/com/heartquiz/api/invite/service/InviteService.java
 package com.heartquiz.api.invite.service;
 
 import com.heartquiz.api.friend.entity.Friendship;
 import com.heartquiz.api.friend.repo.FriendshipRepository;
 import com.heartquiz.api.invite.dto.InviteDtos;
+import com.heartquiz.api.invite.entity.InviteStatus;
 import com.heartquiz.api.invite.entity.InviteToken;
 import com.heartquiz.api.invite.repo.InviteTokenRepository;
 import com.heartquiz.api.session.entity.Session;
@@ -38,6 +40,7 @@ public class InviteService {
                 .expiresAt(exp)
                 .usedCount(0)
                 .joinerUserId(null)
+                .status(InviteStatus.PENDING)
                 .build();
         inviteRepo.save(it);
 

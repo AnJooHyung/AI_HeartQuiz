@@ -1,3 +1,4 @@
+// src/main/java/com/heartquiz/api/invite/entity/InviteToken.java
 package com.heartquiz.api.invite.entity;
 
 import jakarta.persistence.*;
@@ -9,7 +10,7 @@ import java.time.Instant;
 @Table(name = "invite_tokens", indexes = {
         @Index(name = "idx_invite_token", columnList = "token", unique = true)
 })
-@Getter@Setter
+@Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -33,5 +34,10 @@ public class InviteToken {
     // B가 join했을 때 저장되는 값(중요!)
     @Column
     private Long joinerUserId;
+
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private InviteStatus status;
 
 }
