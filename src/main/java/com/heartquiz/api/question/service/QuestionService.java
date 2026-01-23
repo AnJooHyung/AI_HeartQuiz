@@ -8,6 +8,8 @@ import com.heartquiz.api.question.entity.Question;
 import com.heartquiz.api.question.repo.QuestionRepository;
 import com.heartquiz.api.session.entity.Session;
 import com.heartquiz.api.session.repo.SessionRepository;
+import com.heartquiz.api.user.entity.User;
+import com.heartquiz.api.user.repo.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +25,7 @@ public class QuestionService {
     private final AiClient aiClient;
     private final QuestionRepository questionRepository;
     private final SessionRepository sessionRepository;
-    // AnswerRepository는 이제 생성 단계에선 필요 없음. (프론트가 데이터를 다 줌)
+    private final UserRepository userRepository;
 
     @Transactional
     public QuestionDtos.QuestionResponse generate(Long userId, QuestionDtos.GenerateRequest req) {
@@ -40,6 +42,17 @@ public class QuestionService {
         Session savedSession = sessionRepository.save(newSession);
         Long realSessionId = savedSession.getId();
 
+        // 1. A 닉네임 조회
+        User userA = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("사용자 A 없음"));
+        String nicknameA = userA.getNickname();
+
+        String nicknameB = "상대방";
+
+        if (req.getUserBName() != null && !req.getUserBName().isEmpty()) {
+            nicknameB = req.getUserBName();
+        }
+
         // AI에게 보낼 데이터 준비 (DB 조회 대신 req 데이터 사용)
         List<AiRequestDtos.FollowupQaPair> aiPairs = new ArrayList<>();
         if (req.getFollowupQa() != null) {
@@ -49,8 +62,10 @@ public class QuestionService {
         }
 
         AiRequestDtos.BQuestionsRequest aiReq = AiRequestDtos.BQuestionsRequest.builder()
-                .sessionId(String.valueOf(realSessionId)) // 진짜 ID 사용
+                .sessionId(String.valueOf(realSessionId))
                 .userAId(String.valueOf(userId))
+                .userAName(nicknameA)
+                .userBName(nicknameB)
                 .situationText(req.getSituationText())
                 .aFollowupQa(aiPairs)
                 .build();

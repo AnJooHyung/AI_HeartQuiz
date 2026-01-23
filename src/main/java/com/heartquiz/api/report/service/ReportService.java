@@ -12,6 +12,8 @@ import com.heartquiz.api.report.entity.Report;
 import com.heartquiz.api.report.repo.ReportRepository;
 import com.heartquiz.api.session.entity.Session;
 import com.heartquiz.api.session.repo.SessionRepository;
+import com.heartquiz.api.user.entity.User;
+import com.heartquiz.api.user.repo.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,7 @@ public class ReportService {
     private final SessionRepository sessionRepository;
     private final AnswerRepository answerRepository;
     private final QuestionRepository questionRepository;
+    private final UserRepository userRepository;
     private final AiClient aiClient; // AI Client 주입
 
     @Transactional
@@ -46,8 +49,22 @@ public class ReportService {
         List<Question> bQuestions = questionRepository.findBySessionIdOrderByOrderNoAsc(sessionId);
 
         // 아직 답변이 부족하면 거절
-        if (aAnswers.isEmpty() || bAnswers.size() < 5) {
-            throw new IllegalStateException("A와 B의 답변이 모두 완료되어야 리포트를 생성할 수 있습니다.");
+        if (bAnswers.size() < 5) {
+            throw new IllegalStateException("B의 답변이 모두 완료되어야 리포트를 생성할 수 있습니다.");
+        }
+
+        // A 이름
+        String userAName = userRepository.findById(s.getCreatorUserId())
+                .map(User::getNickname)
+                .orElse("사용자A");
+
+        // B 이름
+        String userBName = "상대방";
+        if (!bAnswers.isEmpty()) {
+            Long bUserId = bAnswers.get(0).getUserID();
+            userBName = userRepository.findById(bUserId)
+                    .map(User::getNickname)
+                    .orElse("상대방");
         }
 
         // AI 요청 데이터 조립
@@ -60,6 +77,8 @@ public class ReportService {
 
         AiRequestDtos.ReportRequest req = AiRequestDtos.ReportRequest.builder()
                 .sessionId(String.valueOf(sessionId))
+                .userAName(userAName)
+                .userBName(userBName)
                 .aSituationText(s.getSituationText())
                 .aFollowupQa(aFollowupQa)
                 .bQuestions(bQuestionTexts)
@@ -90,16 +109,18 @@ public class ReportService {
     // AI JSON 응답을 보기 좋은 줄글로 변환하는 헬퍼 함수
     private String formatReport(AiResponseDtos.ReportResponse resp) {
         StringBuilder sb = new StringBuilder();
-        sb.append("[요약]\n").append(resp.getSummary()).append("\n\n");
 
-        sb.append("[A의 감정]\n").append(String.join(", ", resp.getAEmotions())).append("\n\n");
-        sb.append("[B의 감정]\n").append(String.join(", ", resp.getBEmotions())).append("\n\n");
+        sb.append("[상황 요약]\n");
+        sb.append("[A가 느낀 상황]\n").append(resp.getASummary()).append("\n");
+        sb.append("[B가 느낀 상황]\n").append(resp.getBSummary()).append("\n\n");
 
-        sb.append("[오해의 포인트]\n");
-        for (String m : resp.getMisunderstandings()) sb.append("- ").append(m).append("\n");
-        sb.append("\n");
+        sb.append("[AI 중재 메시지]\n").append(resp.getAiMessage()).append("\n\n");
 
-        sb.append("[대화 꿀팁]\n");
+        sb.append("[서로의 시선 이해하기]\n");
+        sb.append("[A에게 보여질 B의 시선]\n").append(resp.getBViewForA()).append("\n");
+        sb.append("[B에게 보여질 A의 시선]\n").append(resp.getAViewForB()).append("\n\n");
+
+        sb.append("[대화 팁]\n");
         for (String tip : resp.getConversationTips()) sb.append("- ").append(tip).append("\n");
 
         return sb.toString();

@@ -26,11 +26,14 @@ public class AiRequestDtos {
         @JsonProperty("user_a_id")
         private String userAId;
 
+        @JsonProperty("user_a_name")
+        private String userAName;
+
         @JsonProperty("situation_text")
         private String situationText;
 
         @JsonProperty("history_qna")
-        private List<String> historyQna;
+        private List<FollowupQaPair> historyQna;
     }
 
     // B 질문 생성 요청 (Python: BQuestionsIn)
@@ -41,6 +44,12 @@ public class AiRequestDtos {
 
         @JsonProperty("user_a_id")
         private String userAId;
+
+        @JsonProperty("user_a_name")
+        private String userAName;
+
+        @JsonProperty("user_b_name")
+        private String userBName;
 
         @JsonProperty("situation_text")
         private String situationText;
@@ -54,6 +63,12 @@ public class AiRequestDtos {
     public static class ReportRequest {
         @JsonProperty("session_id")
         private String sessionId;
+
+        @JsonProperty("user_a_name")
+        private String userAName;
+
+        @JsonProperty("user_b_name")
+        private String userBName;
 
         @JsonProperty("a_situation_text")
         private String aSituationText;

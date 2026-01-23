@@ -28,4 +28,3 @@ app:
     secret: "CHANGE_ME_TO_LONG_RANDOM_STRING_CHANGE_ME"
     expirySeconds: 604800 # 7 days
 
-ai.server.url: http://localhost:8001

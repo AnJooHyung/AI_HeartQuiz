@@ -17,6 +17,9 @@ public class QuestionDtos {
         @JsonProperty("user_a_id")
         private String userAId;
 
+        @JsonProperty("user_b_name")
+        private String userBName;
+
         @JsonProperty("situation_text")
         private String situationText;
 
