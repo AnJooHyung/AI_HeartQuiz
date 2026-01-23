@@ -31,17 +31,28 @@ public class AiResponseDtos {
         @JsonProperty("session_id")
         private String sessionId;
 
-        private String summary;
+        // A가 느낀 상황 요약
+        @JsonProperty("a_summary")
+        private String aSummary;
 
-        @JsonProperty("a_emotions")
-        private List<String> aEmotions;
+        // B가 느낀 상황 요약
+        @JsonProperty("b_summary")
+        private String bSummary;
 
-        @JsonProperty("b_emotions")
-        private List<String> bEmotions;
+        // AI 중재 메시지
+        @JsonProperty("ai_message")
+        private String aiMessage;
 
-        private List<String> misunderstandings;
+        // A에게 보여질 B의 시선
+        @JsonProperty("b_view_for_a")
+        private String bViewForA;
 
-        @JsonProperty("conversation_tips")
+        // B에게 보여질 A의 시선
+        @JsonProperty("a_view_for_b")
+        private String aViewForB;
+
+        // 대화 추천 소재
+        @JsonProperty("ConversationTips")
         private List<String> conversationTips;
     }
 }

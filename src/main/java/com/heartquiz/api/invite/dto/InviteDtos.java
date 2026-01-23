@@ -1,38 +1,46 @@
+// src/main/java/com/heartquiz/api/invite/dto/InviteDtos.java
 package com.heartquiz.api.invite.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.*;
 
 public class InviteDtos {
 
-    @Getter@AllArgsConstructor
+    @Getter @AllArgsConstructor
     public static class CreateInviteResponse {
         private String token;
-        private String url;
-        private String expireAt;
+        private String url; // 앱 딥링크/웹 링크용
+        private String expiresAt;
     }
 
-    @Getter@AllArgsConstructor
+    @Getter @AllArgsConstructor
     public static class ValidateInviteResponse {
         private Long sessionId;
         private boolean expired;
         private int usedCount;
     }
 
-    @Getter@AllArgsConstructor
+    @Getter @AllArgsConstructor
     public static class JoinResponse {
         private Long sessionId;
-        private String friendshipStatus;
+        private String friendshipStatus; // PENDING/ACCEPTED
         private String message;
     }
 
     @Getter
     @AllArgsConstructor
-    public static class ApproveJoinResponse { // A가 승인했을 때 응답
+    public static class ApproveJoinResponse {
         private Long sessionId;
         private Long friendId;      // friendship row id (있으면)
         private String status;      // "ACCEPTED"
         private Long inviterUserId; // A
         private Long joinerUserId;  // B
     }
+
+    @Getter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class CreateInviteRequest {
+        private Long targetUserId;
+    }
+
 }

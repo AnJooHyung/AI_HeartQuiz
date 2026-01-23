@@ -25,6 +25,9 @@ public class Answer {
     @Column(nullable = false)
     private Long questionId;
 
+    @Column(nullable = false)
+    private Long userID;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 5)
     private Role respondentRole;

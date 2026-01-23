@@ -18,7 +18,7 @@ public class QuestionController {
     public ApiResponse<QuestionDtos.QuestionResponse> generate(
             Authentication auth,
             @PathVariable Long sessionId, // URL의 ID는 무시
-            @RequestBody QuestionDtos.GenerateRequest req // 👈 [핵심] 데이터를 Body에서 받음
+            @RequestBody QuestionDtos.GenerateRequest req // [핵심] 데이터를 Body에서 받음
     ) {
         Long userId = (Long) auth.getPrincipal();
         // req를 넘겨서 진짜 세션을 만들게 함.
