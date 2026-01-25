@@ -8,7 +8,6 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 public class ReportDtos {
-
     @Getter
     @NoArgsConstructor
     @AllArgsConstructor
