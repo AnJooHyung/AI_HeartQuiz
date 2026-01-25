@@ -23,17 +23,17 @@ public class InviteToken {
     private String token;
 
     @Column(nullable = false)
-    private Long sessionId;
+    private String sessionId;
+
+    // B가 join했을 때 저장되는 값(중요!)
+    @Column
+    private Long joinerUserId;
 
     @Column(nullable = false)
     private Instant expiresAt;
 
     @Column(nullable = false)
     private int usedCount;
-
-    // B가 join했을 때 저장되는 값(중요!)
-    @Column
-    private Long joinerUserId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

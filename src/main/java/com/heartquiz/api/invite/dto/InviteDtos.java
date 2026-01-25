@@ -14,14 +14,14 @@ public class InviteDtos {
 
     @Getter @AllArgsConstructor
     public static class ValidateInviteResponse {
-        private Long sessionId;
+        private String sessionId;
         private boolean expired;
         private int usedCount;
     }
 
     @Getter @AllArgsConstructor
     public static class JoinResponse {
-        private Long sessionId;
+        private String sessionId;
         private String friendshipStatus; // PENDING/ACCEPTED
         private String message;
     }
@@ -29,7 +29,7 @@ public class InviteDtos {
     @Getter
     @AllArgsConstructor
     public static class ApproveJoinResponse {
-        private Long sessionId;
+        private String sessionId;
         private Long friendId;      // friendship row id (있으면)
         private String status;      // "ACCEPTED"
         private Long inviterUserId; // A

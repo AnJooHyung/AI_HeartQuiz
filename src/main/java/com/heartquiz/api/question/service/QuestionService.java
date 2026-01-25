@@ -3,6 +3,8 @@ package com.heartquiz.api.question.service;
 import com.heartquiz.api.ai.client.AiClient;
 import com.heartquiz.api.ai.dto.AiRequestDtos;
 import com.heartquiz.api.ai.dto.AiResponseDtos;
+import com.heartquiz.api.answer.entity.Answer;
+import com.heartquiz.api.answer.repo.AnswerRepository;
 import com.heartquiz.api.question.dto.QuestionDtos;
 import com.heartquiz.api.question.entity.Question;
 import com.heartquiz.api.question.repo.QuestionRepository;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,12 +29,14 @@ public class QuestionService {
     private final QuestionRepository questionRepository;
     private final SessionRepository sessionRepository;
     private final UserRepository userRepository;
+    private final AnswerRepository answerRepository; // A 답변 저장을 위해 필요함
 
     @Transactional
     public QuestionDtos.QuestionResponse generate(Long userId, QuestionDtos.GenerateRequest req) {
 
         // 세션을 조회하지 않고, "새로 생성"해서 저장
         Session newSession = Session.builder()
+                .sessionId(UUID.randomUUID().toString())
                 .creatorUserId(userId)
                 .situationText(req.getSituationText())
                 .status(Session.Status.QUESTIONS_READY)
@@ -41,6 +46,29 @@ public class QuestionService {
         // DB에 저장되면서 진짜 ID(Primary Key)가 생성됩니다.
         Session savedSession = sessionRepository.save(newSession);
         Long realSessionId = savedSession.getId();
+
+        if (req.getFollowupQa() != null) {
+            int hiddenOrder = 100; // B에게 안 보이게 100번부터 번호 매김
+            for (QuestionDtos.FollowupPairDto qa : req.getFollowupQa()) {
+                // (1) 숨겨진 질문 저장
+                Question hiddenQ = questionRepository.save(Question.builder()
+                        .sessionId(realSessionId)
+                        .orderNo(hiddenOrder++)
+                        .type(Question.Type.SUBJECTIVE)
+                        .text(qa.getQuestion())
+                        .build());
+
+                // (2) A의 답변 저장
+                answerRepository.save(Answer.builder()
+                        .sessionId(realSessionId)
+                        .questionId(hiddenQ.getId())
+                        .userId(userId)
+                        .respondentRole(Answer.Role.A) // 역할 A로 명시
+                        .text(qa.getAnswer())
+                        .createdAt(Instant.now())
+                        .build());
+            }
+        }
 
         // 1. A 닉네임 조회
         User userA = userRepository.findById(userId)
@@ -103,14 +131,19 @@ public class QuestionService {
 
     // ▼▼▼ [수정된 부분] QuestionItem 객체 대신 텍스트(String)만 리스트로 만듭니다.
     private QuestionDtos.QuestionResponse toResponse(Long sessionId) {
-        List<String> questionTexts = questionRepository.findBySessionIdOrderByOrderNoAsc(sessionId)
+        List<QuestionDtos.QuestionItem> questionItems = questionRepository.findBySessionIdOrderByOrderNoAsc(sessionId)
                 .stream()
-                .map(Question::getText) // 텍스트만 추출
+                .filter(q -> q.getOrderNo() <= 5) // B에게 보여줄 5개만 필터링!
+                .map(q -> QuestionDtos.QuestionItem.builder()
+                        .questionId(q.getId())
+                        .orderNo(q.getOrderNo())
+                        .text(q.getText())
+                        .build())
                 .collect(Collectors.toList());
 
         return QuestionDtos.QuestionResponse.builder()
                 .sessionId(String.valueOf(sessionId))
-                .questions(questionTexts) // List<String> 전달
+                .questions(questionItems) // List<String> 전달
                 .build();
     }
 }
