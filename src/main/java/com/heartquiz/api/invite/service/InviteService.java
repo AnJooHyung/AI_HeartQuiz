@@ -24,12 +24,16 @@ public class InviteService {
     private final SessionRepository sessionRepo;
     private final FriendshipRepository friendshipRepo;
 
-    public InviteDtos.CreateInviteResponse createInvite(Long sessionId, Long requesterUserId) {
-        Session s = sessionRepo.findById(sessionId)
+    public InviteDtos.CreateInviteResponse createInvite(String sessionId, Long joinerUserId) {
+        Session s = sessionRepo.findById(Long.parseLong(sessionId))
                 .orElseThrow(() -> new IllegalArgumentException("세션이 존재하지 않습니다."));
-        if (!s.getCreatorUserId().equals(requesterUserId)) {
-            throw new IllegalArgumentException("초대 생성 권한이 없습니다.");
-        }
+//        if (!s.getCreatorUserId().equals(requesterUserId)) {
+//            throw new IllegalArgumentException("초대 생성 권한이 없습니다.");
+//        }
+
+        s.setPartnerUserId(joinerUserId);
+        s.setStatus(Session.Status.ONGOING); // 목록에 뜨도록 상태 변경
+        sessionRepo.save(s);
 
         String token = UUID.randomUUID().toString().replace("-", "");
         Instant exp = Instant.now().plusSeconds(60 * 60 * 24); // 24h
@@ -39,9 +43,10 @@ public class InviteService {
                 .sessionId(sessionId)
                 .expiresAt(exp)
                 .usedCount(0)
-                .joinerUserId(null)
+                .joinerUserId(joinerUserId)
                 .status(InviteStatus.PENDING)
                 .build();
+
         inviteRepo.save(it);
 
         String url = "heartquiz://invite?token=" + token;
@@ -63,14 +68,14 @@ public class InviteService {
             throw new IllegalArgumentException("초대 토큰이 만료되었습니다.");
         }
 
-        Session s = sessionRepo.findById(it.getSessionId())
+        Session s = sessionRepo.findBysessionId(it.getSessionId())
                 .orElseThrow(() -> new IllegalArgumentException("세션이 존재하지 않습니다."));
 
         Long a = s.getCreatorUserId();
         Long b = joinUserId;
 
         if (a.equals(b)) {
-            return new InviteDtos.JoinResponse(s.getId(), "ACCEPTED", "본인 초대 링크입니다.");
+            return new InviteDtos.JoinResponse(s.getSessionId(), "ACCEPTED", "본인 초대 링크입니다.");
         }
 
         long userA = Math.min(a, b);
@@ -89,7 +94,7 @@ public class InviteService {
         inviteRepo.save(it);
 
         return new InviteDtos.JoinResponse(
-                s.getId(),
+                s.getSessionId(),
                 fr.getStatus().name(),
                 "join 완료. A 승인 후 답변 가능"
         );
@@ -104,7 +109,7 @@ public class InviteService {
             throw new IllegalArgumentException("초대 토큰이 만료되었습니다.");
         }
 
-        Session s = sessionRepo.findById(it.getSessionId())
+        Session s = sessionRepo.findBysessionId(it.getSessionId())
                 .orElseThrow(() -> new IllegalArgumentException("세션이 존재하지 않습니다."));
 
         // 승인자는 반드시 세션 생성자(A)
@@ -134,7 +139,7 @@ public class InviteService {
         Friendship saved = friendshipRepo.save(fr);
 
         return new InviteDtos.ApproveJoinResponse(
-                s.getId(),
+                s.getSessionId(),
                 saved.getId(),
                 saved.getStatus().name(),
                 a,

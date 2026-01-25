@@ -52,7 +52,7 @@ public class AiResponseDtos {
         private String aViewForB;
 
         // 대화 추천 소재
-        @JsonProperty("ConversationTips")
+        @JsonProperty("conversation_tips")
         private List<String> conversationTips;
     }
 }

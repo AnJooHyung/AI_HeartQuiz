@@ -5,9 +5,19 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 public class AnswerDtos {
+
+    @Getter
+    @NoArgsConstructor
+    public static class SubmitAnswersRequest {
+        private String sessionId;
+        private List<SubmitAnswerRequest> answers; // B의 답변 리스트
+    }
 
     @Getter
     @Setter

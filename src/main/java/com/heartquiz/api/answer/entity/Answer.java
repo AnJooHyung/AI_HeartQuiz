@@ -25,8 +25,8 @@ public class Answer {
     @Column(nullable = false)
     private Long questionId;
 
-    @Column(nullable = false)
-    private Long userID;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 5)

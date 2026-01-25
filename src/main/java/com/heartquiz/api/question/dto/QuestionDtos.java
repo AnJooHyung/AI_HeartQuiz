@@ -45,11 +45,12 @@ public class QuestionDtos {
 
         // 타입 맞추기 (객체 리스트 -> 문자열 리스트)
         // 앱이 List<String>을 원하므로, String만 보냅니다.
-        private List<String> questions;
+        private List<QuestionItem> questions;
     }
 
     @Getter
     @AllArgsConstructor
+    @Builder
     public static class QuestionItem {
         private Long questionId;
         private int orderNo;

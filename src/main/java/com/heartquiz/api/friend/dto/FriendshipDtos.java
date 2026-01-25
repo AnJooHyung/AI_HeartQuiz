@@ -29,8 +29,8 @@ public class FriendshipDtos {
     public static class FriendListResponse {
         private Long friendshipId;
         private Long friendUserId;
-        private String friendnickname;
-        private String friendemail;
+        private String friendNickname;
+        private String friendEmail;
         private String status;
     }
 

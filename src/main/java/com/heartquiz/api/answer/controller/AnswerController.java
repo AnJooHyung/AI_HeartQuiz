@@ -18,8 +18,10 @@ public class AnswerController {
     private final AnswerService answerService;
 
     @PostMapping
-    public ApiResponse<AnswerDtos.SubmitAnswerResponse> submit(Authentication auth, @PathVariable Long sessionId, @RequestBody@Valid AnswerDtos.SubmitAnswerRequest req) {
+    public ApiResponse<String> submit(Authentication auth, @PathVariable Long sessionId, @RequestBody@Valid AnswerDtos.SubmitAnswersRequest req) {
         Long userId = (Long) auth.getPrincipal();
-        return ApiResponse.ok(answerService.submit(sessionId, userId, req));
+        // 서비스에 리스트 전체를 넘김
+        answerService.submitAll(sessionId, userId, req);
+        return ApiResponse.ok("제출 완료");
     }
 }

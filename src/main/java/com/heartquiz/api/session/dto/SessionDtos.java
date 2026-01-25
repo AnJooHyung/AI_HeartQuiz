@@ -24,4 +24,29 @@ public class SessionDtos {
         private Long sessionId;
         private String status;
     }
+
+    @Getter
+    @NoArgsConstructor
+    public static class InviteRequest {
+        @JsonProperty("friend_id")
+        private Long friendId;
+    }
+
+    // ▼▼▼ [추가 2] 목록 조회 응답용 (프론트: partner_nickname 필요) ▼▼▼
+    @Getter @Builder @AllArgsConstructor @NoArgsConstructor
+    public static class ListResponse {
+        private List<SessionItem> sessions;
+    }
+
+    @Getter @Builder @AllArgsConstructor @NoArgsConstructor
+    public static class SessionItem {
+
+        private Long sessionId;
+
+        private String partnerNickname; // 여기에 친구 이름이 들어갑니다!
+
+        private String status;
+
+        private LocalDateTime createdAt;
+    }
 }
