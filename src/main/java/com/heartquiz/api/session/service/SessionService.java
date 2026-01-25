@@ -54,27 +54,39 @@ public class SessionService {
     @Transactional(readOnly = true)
     public SessionDtos.ListResponse getMySessions(Long userId) {
         // 내가 만든 세션들 가져오기 (Repository에 메서드 필요)
-        List<Session> mySessions = sessionRepository.findAllByCreatorUserIdOrderByCreateAtDesc(userId);
+        List<Session> mySessions = sessionRepository.findAllMySessions(userId);
 
         List<SessionDtos.SessionItem> items = new ArrayList<>();
 
         for (Session s : mySessions) {
             String partnerNickname = "상대방"; // 기본값
+            Long partnerId = null;
+            // ▼▼▼ [수정 2] 상황에 따라 상대방(Partner)이 누구인지 판단
+            if (s.getCreatorUserId().equals(userId)) {
+                // 상황 A: 내가 만든 방이다 -> 파트너는 '초대받은 사람(Receiver)'
+                // (receiverUserId가 getter로 있어야 합니다. 없다면 엔티티 확인!)
+                partnerId = s.getPartnerUserId();
+            } else {
+                // 상황 B: 내가 초대받은 방이다 -> 파트너는 '만든 사람(Creator)'
+                partnerId = s.getCreatorUserId();
+            }
 
-            // 아까 inviteUser에서 저장한 ID가 있는지 확인
-            if (s.getPartnerUserId() != null) {
-                partnerNickname = userRepository.findById(s.getPartnerUserId())
+            // 닉네임 조회
+            if (partnerId != null) {
+                partnerNickname = userRepository.findById(partnerId)
                         .map(User::getNickname)
                         .orElse("알 수 없음");
-            }
-            // (혹시 초대 기능 없이 링크로 들어온 경우) 답변 내역에서 찾기
-            else {
+            } else {
+                // 아직 B가 안 들어온 상태라면? (내가 A인데 receiver가 null일 때)
+                // 혹시 모르니 답변 기록에서라도 찾아봄 (안전장치)
                 List<Answer> bAnswers = answerRepository.findAllBySessionIdAndRespondentRole(s.getId(), Answer.Role.B);
                 if (!bAnswers.isEmpty()) {
                     Long bUserId = bAnswers.get(0).getUserId();
                     partnerNickname = userRepository.findById(bUserId)
                             .map(User::getNickname)
                             .orElse("상대방");
+                } else {
+                    partnerNickname = "대기중..."; // 아직 아무도 안 들어옴
                 }
             }
 

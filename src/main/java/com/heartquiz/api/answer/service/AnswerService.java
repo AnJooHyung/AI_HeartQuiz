@@ -48,6 +48,15 @@ public class AnswerService {
             long creatorId = s.getCreatorUserId(); // A
             long respondentId = userId;            // B
 
+            Session session = sessionRepository.findById(sessionId)
+                    .orElseThrow(() -> new IllegalArgumentException("세션 없음"));
+
+            // 아직 상대방 등록이 안 되어 있다면 지금 등록!
+            if (session.getPartnerUserId() == null) {
+                session.setPartnerUserId(userId);
+                sessionRepository.save(session);
+            }
+
             // [수정] 순서 상관없이 A->B 또는 B->A 둘 다 찾아보기!
             Friendship fr = friendshipRepository.findByUserAAndUserB(creatorId, respondentId)
                     .or(() -> friendshipRepository.findByUserAAndUserB(respondentId, creatorId))
