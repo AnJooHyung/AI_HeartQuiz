@@ -10,6 +10,7 @@ import com.heartquiz.api.session.repo.SessionRepository;
 import com.heartquiz.api.user.entity.User;
 import com.heartquiz.api.user.repo.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,6 +50,15 @@ public class SessionService {
     public Session getOrThrow(Long sessionId) {
         return sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 세션입니다. ID=" + sessionId));
+    }
+
+    // 세션 참여자(생성자 A 또는 파트너 B)만 통과. 세션 데이터를 읽거나 바꾸는 API는 모두 이걸 거친다.
+    public Session requireParticipant(Long sessionId, Long userId) {
+        Session s = getOrThrow(sessionId);
+        if (!userId.equals(s.getCreatorUserId()) && !userId.equals(s.getPartnerUserId())) {
+            throw new AccessDeniedException("이 세션에 접근할 권한이 없습니다.");
+        }
+        return s;
     }
 
     @Transactional(readOnly = true)

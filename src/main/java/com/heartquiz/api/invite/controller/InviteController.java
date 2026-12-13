@@ -21,12 +21,11 @@ public class InviteController {
             @PathVariable String sessionId,
             @RequestBody SessionDtos.InviteRequest req
     ) {
-        // 누가 보내는지(나)는 알 필요 없음 (보안 체크용 정도)
+        // 요청자(userId)는 권한 체크에, 초대할 친구 ID(req.getFriendId())는 파트너 지정에 쓴다.
         Long userId = (Long) auth.getPrincipal();
 
-        // 내 ID(userId)가 아니라, 요청에 담긴 '친구 ID(req.getFriendId())'를 넣어야 함!
         return ApiResponse.ok(
-                inviteService.createInvite(sessionId, req.getFriendId())
+                inviteService.createInvite(sessionId, userId, req.getFriendId())
         );
     }
 

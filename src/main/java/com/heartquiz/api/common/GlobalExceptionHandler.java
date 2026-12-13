@@ -2,6 +2,7 @@
 package com.heartquiz.api.common;
 
 import org.springframework.http.*;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,6 +15,11 @@ public class GlobalExceptionHandler {
                 ? "Validation error"
                 : e.getBindingResult().getFieldErrors().get(0).getDefaultMessage();
         return ResponseEntity.badRequest().body(ApiResponse.fail("VALIDATION_ERROR", msg));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiResponse.fail("FORBIDDEN", e.getMessage()));
     }
 
     @ExceptionHandler(IllegalStateException.class)

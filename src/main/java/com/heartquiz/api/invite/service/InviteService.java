@@ -10,6 +10,7 @@ import com.heartquiz.api.invite.repo.InviteTokenRepository;
 import com.heartquiz.api.session.entity.Session;
 import com.heartquiz.api.session.repo.SessionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,12 +25,13 @@ public class InviteService {
     private final SessionRepository sessionRepo;
     private final FriendshipRepository friendshipRepo;
 
-    public InviteDtos.CreateInviteResponse createInvite(String sessionId, Long joinerUserId) {
+    public InviteDtos.CreateInviteResponse createInvite(String sessionId, Long requesterUserId, Long joinerUserId) {
         Session s = sessionRepo.findById(Long.parseLong(sessionId))
                 .orElseThrow(() -> new IllegalArgumentException("세션이 존재하지 않습니다."));
-//        if (!s.getCreatorUserId().equals(requesterUserId)) {
-//            throw new IllegalArgumentException("초대 생성 권한이 없습니다.");
-//        }
+        // 세션을 만든 사람(A)만 파트너를 지정할 수 있다. 없으면 누구나 남의 세션에 자기를 B로 넣을 수 있다.
+        if (!s.getCreatorUserId().equals(requesterUserId)) {
+            throw new AccessDeniedException("초대 생성 권한이 없습니다. (세션 생성자만 초대 가능)");
+        }
 
         s.setPartnerUserId(joinerUserId);
         s.setStatus(Session.Status.ONGOING); // 목록에 뜨도록 상태 변경

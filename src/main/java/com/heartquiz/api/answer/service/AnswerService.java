@@ -9,6 +9,7 @@ import com.heartquiz.api.question.repo.QuestionRepository;
 import com.heartquiz.api.session.entity.Session;
 import com.heartquiz.api.session.repo.SessionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +43,10 @@ public class AnswerService {
         }
         if (role == Answer.Role.B && s.getCreatorUserId().equals(userId)) {
             throw new IllegalArgumentException("B 답변 권한이 없습니다.");
+        }
+        // 파트너가 이미 정해졌다면 그 사람만 B로 답할 수 있다. (다른 친구가 B 답변을 덮어쓰는 것 방지)
+        if (role == Answer.Role.B && s.getPartnerUserId() != null && !s.getPartnerUserId().equals(userId)) {
+            throw new AccessDeniedException("이 세션의 상대방만 답변할 수 있습니다.");
         }
 
         if (role == Answer.Role.B) {
